@@ -1,0 +1,271 @@
+```html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-select=none">
+  <title>Z-Chat // 江凛</title>
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      background: #f4f5f7;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+    #phone-container {
+      width: 100%;
+      max-width: 480px;
+      height: 100vh;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 0 30px rgba(0,0,0,0.08);
+    }
+    @media (min-width: 481px) {
+      #phone-container { height: 92vh; border-radius: 36px; border: 4px solid #f0e6f5; }
+    }
+    /* 顶部导航栏 */
+    .chat-header {
+      background: #fdfbfd;
+      padding: 14px 18px;
+      border-bottom: 1px solid #f2ecf5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #5a5a66;
+      font-weight: bold;
+      font-size: 16px;
+      z-index: 10;
+    }
+    /* 消息展示流 */
+    .message-flow {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+      background: #f4f5f7;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .msg-time {
+      text-align: center;
+      font-size: 11px;
+      color: #b0b0c0;
+      margin: 4px 0;
+    }
+    .msg-row {
+      display: flex;
+      gap: 10px;
+      max-width: 85%;
+    }
+    .msg-row.left { align-self: flex-start; }
+    .msg-row.right { align-self: flex-end; flex-direction: row-reverse; }
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      background-size: cover;
+      background-position: center;
+      flex-shrink: 0;
+      border: 1px solid #ede4f2;
+    }
+    .bubble {
+      padding: 11px 15px;
+      font-size: 14px;
+      line-height: 1.6;
+      border-radius: 4px 16px 16px 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+      word-break: break-word;
+    }
+    .msg-row.left .bubble { background: #ffffff; color: #333340; border: 1px solid #f0e6f5; }
+    .msg-row.right .bubble { background: #a8e6cf; color: #2a3a30; border-radius: 16px 4px 16px 16px; }
+
+    /* 底部输入框 */
+    .chat-footer {
+      background: #fdfbfd;
+      padding: 10px 14px;
+      border-top: 1px solid #f2ecf5;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      z-index: 10;
+    }
+    .input-box {
+      flex: 1;
+      background: #ffffff;
+      height: 38px;
+      border-radius: 19px;
+      border: 1px solid #e0d8e8;
+      padding: 0 16px;
+      font-size: 14px;
+      color: #4a4a5a;
+      outline: none;
+    }
+    .send-btn {
+      background: #ffb7b2;
+      border: none;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: bold;
+      padding: 0 16px;
+      height: 38px;
+      border-radius: 19px;
+      cursor: pointer;
+    }
+
+    /* 音乐桌宠挂件 */
+    #pet-player {
+      position: absolute;
+      top: 70px;
+      right: 14px;
+      width: 220px;
+      background: rgba(253, 251, 254, 0.95);
+      backdrop-filter: blur(12px);
+      border-radius: 18px;
+      padding: 10px;
+      border: 1.5px solid #f0e6f5;
+      box-shadow: 0 8px 24px rgba(220, 200, 230, 0.5);
+      z-index: 99;
+      touch-action: none;
+      user-select: none;
+    }
+  </style>
+</head>
+<body>
+
+<div id="phone-container">
+
+  <!-- 顶部状态栏 -->
+  <div class="chat-header">
+    <span style="cursor: pointer;">⟨</span>
+    <span id="char-name-display">江凛</span>
+    <span style="font-size: 12px; color: #ffb7b2;">⌯'ㅅ'⌯</span>
+  </div>
+
+  <!-- 消息展示区 -->
+  <div class="message-flow" id="message-container">
+    <div class="msg-time">昨天 23:45</div>
+    <div class="msg-row left">
+      <div class="avatar" id="left-avatar" style="background-image: url('https://i.hd-r.cn/ccd31d5e-1c00-4a8b-a45a-50d9629e422d.png');"></div>
+      <div class="bubble">下这么大雨，别往这儿跑。下城区路烂，听见没？</div>
+    </div>
+  </div>
+
+  <!-- 底部输入框 -->
+  <div class="chat-footer">
+    <input type="text" class="input-box" id="msg-input" placeholder="给江凛发消息...">
+    <button class="send-btn" onclick="sendMessage()">发送</button>
+  </div>
+
+  <!-- 可拖拽马卡龙音乐桌宠 -->
+  <div id="pet-player">
+    <div style="font-size: 10px; font-weight: bold; color: #8a8a9a; margin-bottom: 6px; display: flex; justify-content: space-between; cursor: move;">
+      <span>🎵 STAR MUSIC</span>
+      <span style="color: #ffb7b2;">[按住拖动]</span>
+    </div>
+    <audio id="audio-engine" src="https://music.163.com/song/media/outer/url?id=2690868006.mp3"></audio>
+    <div style="display: flex; align-items: center; gap: 8px;">
+      <div style="font-size: 11px; color: #4a4a5a; font-weight: bold; flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;" id="song-name">
+        1. 幸福是梦的开始
+      </div>
+      <button onclick="toggleAudio()" id="audio-btn" style="border: none; background: #ffd1dc; width: 24px; height: 24px; border-radius: 50%; cursor: pointer;">▶</button>
+      <button onclick="nextAudio()" style="border: none; background: #f0e6f5; width: 24px; height: 24px; border-radius: 50%; cursor: pointer;">⏭</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // 注入变量默认值 (酒馆挂载时会动态替换)
+  var charName = typeof charName !== 'undefined' ? charName : '江凛';
+  var userName = typeof userName !== 'undefined' ? userName : '言欢';
+  var charAvatarPath = typeof charAvatarPath !== 'undefined' ? charAvatarPath : 'https://i.hd-r.cn/ccd31d5e-1c00-4a8b-a45a-50d9629e422d.png';
+  var userAvatarPath = typeof userAvatarPath !== 'undefined' ? userAvatarPath : 'https://i.hd-r.cn/60f29747-b484-41bb-b02c-b1fa4a82e916.png';
+
+  document.getElementById('char-name-display').innerText = charName;
+  document.getElementById('left-avatar').style.backgroundImage = 'url(' + charAvatarPath + ')';
+
+  // 歌单库
+  var playlist = [
+    { title: "1. 幸福是梦的开始", id: "2690868006" },
+    { title: "2. i cant", id: "2690878269" },
+    { title: "3. 天真", id: "2699493459" },
+    { title: "4. 如果忧郁是种病", id: "2699493584" },
+    { title: "5. 记忆闪帧 我们永别", id: "2690881250" },
+    { title: "6. 爱是拨不通的电话", id: "2699484949" }
+  ];
+  var songIndex = 0;
+  var audio = document.getElementById('audio-engine');
+
+  function toggleAudio() {
+    var btn = document.getElementById('audio-btn');
+    if (audio.paused) {
+      audio.play().then(() => { btn.innerText = '⏸'; });
+    } else {
+      audio.pause();
+      btn.innerText = '▶';
+    }
+  }
+
+  function nextAudio() {
+    songIndex = (songIndex + 1) % playlist.length;
+    audio.src = 'https://music.163.com/song/media/outer/url?id=' + playlist[songIndex].id + '.mp3';
+    document.getElementById('song-name').innerText = playlist[songIndex].title;
+    audio.play().then(() => { document.getElementById('audio-btn').innerText = '⏸'; });
+  }
+
+  // 消息发送与同步
+  function sendMessage() {
+    var input = document.getElementById('msg-input');
+    var text = input.value.trim();
+    if (!text) return;
+
+    var flow = document.getElementById('message-container');
+    var newMsg = document.createElement('div');
+    newMsg.className = 'msg-row right';
+    newMsg.innerHTML = '<div class="avatar" style="background-image: url(' + userAvatarPath + ');"></div><div class="bubble">' + text + '</div>';
+    flow.appendChild(newMsg);
+    input.value = '';
+    flow.scrollTop = flow.scrollHeight;
+  }
+
+  // 播放器自由拖拽逻辑
+  (function() {
+    var pet = document.getElementById('pet-player');
+    var isDrag = false, startX, startY, initL, initT;
+
+    pet.addEventListener('pointerdown', function(e) {
+      if (e.target.tagName.toLowerCase() === 'button') return;
+      isDrag = true;
+      startX = e.clientX;
+      startY = e.clientY;
+      var rect = pet.getBoundingClientRect();
+      initL = rect.left;
+      initT = rect.top;
+      pet.style.right = 'auto';
+      pet.style.left = initL + 'px';
+      pet.style.top = initT + 'px';
+      pet.setPointerCapture(e.pointerId);
+    });
+
+    pet.addEventListener('pointermove', function(e) {
+      if (!isDrag) return;
+      var dx = e.clientX - startX;
+      var dy = e.clientY - startY;
+      pet.style.left = (initL + dx) + 'px';
+      pet.style.top = (initT + dy) + 'px';
+    });
+
+    pet.addEventListener('pointerup', function() { isDrag = false; });
+  })();
+</script>
+
+</body>
+</html>
+```
