@@ -2,269 +2,269 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-select=none">
-  <title>Z-Chat // 江凛</title>
-  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Macaron Music Pet</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background: #f4f5f7;
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
-      height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
+      background: transparent;
+      margin: 0;
+      padding: 0;
       overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
     }
-    #phone-container {
-      width: 100%;
-      max-width: 480px;
-      height: 100vh;
-      background: #ffffff;
-      display: flex;
-      flex-direction: column;
-      position: relative;
-      box-shadow: 0 0 30px rgba(0,0,0,0.08);
-    }
-    @media (min-width: 481px) {
-      #phone-container { height: 92vh; border-radius: 36px; border: 4px solid #f0e6f5; }
-    }
-    /* 顶部导航栏 */
-    .chat-header {
-      background: #fdfbfd;
-      padding: 14px 18px;
-      border-bottom: 1px solid #f2ecf5;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      color: #5a5a66;
-      font-weight: bold;
-      font-size: 16px;
-      z-index: 10;
-    }
-    /* 消息展示流 */
-    .message-flow {
-      flex: 1;
-      padding: 16px;
-      overflow-y: auto;
-      background: #f4f5f7;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-    .msg-time {
-      text-align: center;
-      font-size: 11px;
-      color: #b0b0c0;
-      margin: 4px 0;
-    }
-    .msg-row {
-      display: flex;
-      gap: 10px;
-      max-width: 85%;
-    }
-    .msg-row.left { align-self: flex-start; }
-    .msg-row.right { align-self: flex-end; flex-direction: row-reverse; }
-    .avatar {
-      width: 40px;
-      height: 40px;
-      border-radius: 8px;
-      background-size: cover;
-      background-position: center;
-      flex-shrink: 0;
-      border: 1px solid #ede4f2;
-    }
-    .bubble {
-      padding: 11px 15px;
-      font-size: 14px;
-      line-height: 1.6;
-      border-radius: 4px 16px 16px 16px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
-      word-break: break-word;
-    }
-    .msg-row.left .bubble { background: #ffffff; color: #333340; border: 1px solid #f0e6f5; }
-    .msg-row.right .bubble { background: #a8e6cf; color: #2a3a30; border-radius: 16px 4px 16px 16px; }
-
-    /* 底部输入框 */
-    .chat-footer {
-      background: #fdfbfd;
-      padding: 10px 14px;
-      border-top: 1px solid #f2ecf5;
-      display: flex;
-      gap: 10px;
-      align-items: center;
-      z-index: 10;
-    }
-    .input-box {
-      flex: 1;
-      background: #ffffff;
-      height: 38px;
-      border-radius: 19px;
-      border: 1px solid #e0d8e8;
-      padding: 0 16px;
-      font-size: 14px;
-      color: #4a4a5a;
-      outline: none;
-    }
-    .send-btn {
-      background: #ffb7b2;
-      border: none;
-      color: #ffffff;
-      font-size: 13px;
-      font-weight: bold;
-      padding: 0 16px;
-      height: 38px;
-      border-radius: 19px;
-      cursor: pointer;
-    }
-
-    /* 音乐桌宠挂件 */
-    #pet-player {
-      position: absolute;
-      top: 70px;
-      right: 14px;
-      width: 220px;
-      background: rgba(253, 251, 254, 0.95);
-      backdrop-filter: blur(12px);
-      border-radius: 18px;
-      padding: 10px;
+    #drag-music-pet {
+      position: fixed;
+      top: 18px;
+      right: 16px;
+      width: 230px;
+      max-width: 80vw;
+      background: rgba(253, 251, 254, 0.96);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-radius: 20px;
+      padding: 10px 12px;
       border: 1.5px solid #f0e6f5;
-      box-shadow: 0 8px 24px rgba(220, 200, 230, 0.5);
-      z-index: 99;
-      touch-action: none;
+      box-shadow: 0 10px 28px rgba(220, 200, 230, 0.55);
+      color: #5a5a66;
       user-select: none;
+      -webkit-user-select: none;
+      z-index: 9999999;
+      touch-action: none;
+    }
+    @keyframes petTwinkle {
+      0%, 100% { opacity: 0.2; transform: scale(0.7) rotate(0deg); }
+      50% { opacity: 0.9; transform: scale(1.1) rotate(30deg); filter: drop-shadow(0 0 4px currentColor); }
+    }
+    @keyframes petDiscRotate {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
     }
   </style>
 </head>
 <body>
 
-<div id="phone-container">
-
-  <!-- 顶部状态栏 -->
-  <div class="chat-header">
-    <span style="cursor: pointer;">⟨</span>
-    <span id="char-name-display">江凛</span>
-    <span style="font-size: 12px; color: #ffb7b2;">⌯'ㅅ'⌯</span>
+<div id="drag-music-pet">
+  <!-- 梦幻微型星芒特效 -->
+  <div style="position: absolute; top: -6px; left: -6px; right: -6px; bottom: -6px; pointer-events: none; overflow: hidden; border-radius: 24px; z-index: 0;">
+    <div style="position: absolute; top: 10%; left: 10%; font-size: 10px; color: #ffd1dc; animation: petTwinkle 2.5s infinite ease-in-out;">✦</div>
+    <div style="position: absolute; top: 15%; right: 12%; font-size: 11px; color: #c7ceea; animation: petTwinkle 3.5s infinite ease-in-out 0.8s;">★</div>
+    <div style="position: absolute; bottom: 12%; left: 8%; font-size: 9px; color: #a8e6cf; animation: petTwinkle 3s infinite ease-in-out 0.4s;">✧</div>
   </div>
 
-  <!-- 消息展示区 -->
-  <div class="message-flow" id="message-container">
-    <div class="msg-time">昨天 23:45</div>
-    <div class="msg-row left">
-      <div class="avatar" id="left-avatar" style="background-image: url('https://i.hd-r.cn/ccd31d5e-1c00-4a8b-a45a-50d9629e422d.png');"></div>
-      <div class="bubble">下这么大雨，别往这儿跑。下城区路烂，听见没？</div>
+  <!-- 顶部拖拽把手区 -->
+  <div id="drag-handle-bar" style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 6px; border-bottom: 1px dashed #ede4f2; margin-bottom: 8px; cursor: move;">
+    <div style="font-size: 10.5px; font-weight: bold; color: #7a7a8c; display: flex; align-items: center; gap: 4px;">
+      <span style="color: #ffb7b2;">⌯'ㅅ'⌯</span>
+      <span>STAR MUSIC (按住拖动)</span>
+    </div>
+    <div style="display: flex; gap: 3px;">
+      <span style="width: 6px; height: 6px; border-radius: 50%; background: #a8e6cf; display: inline-block;"></span>
+      <span style="width: 6px; height: 6px; border-radius: 50%; background: #ffd1dc; display: inline-block;"></span>
+      <span style="width: 6px; height: 6px; border-radius: 50%; background: #c7ceea; display: inline-block;"></span>
     </div>
   </div>
 
-  <!-- 底部输入框 -->
-  <div class="chat-footer">
-    <input type="text" class="input-box" id="msg-input" placeholder="给江凛发消息...">
-    <button class="send-btn" onclick="sendMessage()">发送</button>
-  </div>
+  <!-- 底层音频标签 -->
+  <audio id="core-pet-audio" preload="auto"></audio>
 
-  <!-- 可拖拽马卡龙音乐桌宠 -->
-  <div id="pet-player">
-    <div style="font-size: 10px; font-weight: bold; color: #8a8a9a; margin-bottom: 6px; display: flex; justify-content: space-between; cursor: move;">
-      <span>🎵 STAR MUSIC</span>
-      <span style="color: #ffb7b2;">[按住拖动]</span>
-    </div>
-    <audio id="audio-engine" src="https://music.163.com/song/media/outer/url?id=2690868006.mp3"></audio>
-    <div style="display: flex; align-items: center; gap: 8px;">
-      <div style="font-size: 11px; color: #4a4a5a; font-weight: bold; flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;" id="song-name">
-        1. 幸福是梦的开始
+  <!-- 正在播放展示栏 -->
+  <div style="display: flex; align-items: center; gap: 10px; position: relative; z-index: 1;">
+    <div id="pet-vinyl-disc" style="width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(135deg, #2b2b36, #141419); padding: 2px; box-shadow: 0 3px 8px rgba(0,0,0,0.18); flex-shrink: 0; display: flex; align-items: center; justify-content: center;">
+      <div style="width: 15px; height: 15px; border-radius: 50%; background: #f0e6f5; border: 1.5px solid #ffffff; display: flex; align-items: center; justify-content: center; font-size: 8px;">
+        🎵
       </div>
-      <button onclick="toggleAudio()" id="audio-btn" style="border: none; background: #ffd1dc; width: 24px; height: 24px; border-radius: 50%; cursor: pointer;">▶</button>
-      <button onclick="nextAudio()" style="border: none; background: #f0e6f5; width: 24px; height: 24px; border-radius: 50%; cursor: pointer;">⏭</button>
+    </div>
+
+    <div style="flex: 1; min-width: 0;">
+      <div id="pet-current-title" style="font-size: 11.5px; font-weight: bold; color: #4a4a5a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+        点击下方列表选歌
+      </div>
+      <div id="pet-play-status" style="font-size: 9px; color: #9a9ab0; margin-top: 1px;">
+        待机中 · 点歌即播
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 8px; margin-top: 5px;">
+        <button id="pet-main-switch" onclick="togglePetMainPlay()" style="background: linear-gradient(135deg, #ffd1dc, #e8dff0); border: none; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; cursor: pointer; color: #4a4a5a; box-shadow: 0 2px 6px rgba(255, 209, 220, 0.6); padding: 0;">
+          ▶
+        </button>
+        <button id="pet-loop-switch" onclick="togglePetLoopMode()" title="列表循环 / 单曲循环" style="background: none; border: none; font-size: 11px; cursor: pointer; color: #8a8a9a; padding: 0;">
+          🔁
+        </button>
+      </div>
     </div>
   </div>
 
+  <!-- 同色系曲目点播列表 -->
+  <details open style="margin-top: 8px; border-top: 1px dashed #ede4f2; padding-top: 6px; position: relative; z-index: 1;">
+    <summary style="cursor: pointer; font-size: 10px; font-weight: bold; color: #8a8a9a; list-style: none; display: flex; justify-content: space-between; align-items: center;">
+      <span>📑 歌曲列表 (6首)</span>
+      <span style="font-size: 9px; color: #c7ceea;">收起/展开 ▾</span>
+    </summary>
+
+    <div style="max-height: 140px; overflow-y: auto; margin-top: 6px; display: flex; flex-direction: column; gap: 4px; font-size: 10.5px; padding-right: 2px;">
+      <div onclick="playSelectedSong(0)" style="padding: 5px 8px; border-radius: 8px; background: rgba(255,255,255,0.85); cursor: pointer; border: 1px solid #f0e6f5; display: flex; justify-content: space-between; align-items: center;">
+        <span style="color: #4a4a5a;">1. 幸福是梦的开始</span>
+        <span style="color: #ffb7b2; font-size: 10px;">▶</span>
+      </div>
+      <div onclick="playSelectedSong(1)" style="padding: 5px 8px; border-radius: 8px; background: rgba(255,255,255,0.85); cursor: pointer; border: 1px solid #f0e6f5; display: flex; justify-content: space-between; align-items: center;">
+        <span style="color: #4a4a5a;">2. i cant</span>
+        <span style="color: #a8e6cf; font-size: 10px;">▶</span>
+      </div>
+      <div onclick="playSelectedSong(2)" style="padding: 5px 8px; border-radius: 8px; background: rgba(255,255,255,0.85); cursor: pointer; border: 1px solid #f0e6f5; display: flex; justify-content: space-between; align-items: center;">
+        <span style="color: #4a4a5a;">3. 天真</span>
+        <span style="color: #c7ceea; font-size: 10px;">▶</span>
+      </div>
+      <div onclick="playSelectedSong(3)" style="padding: 5px 8px; border-radius: 8px; background: rgba(255,255,255,0.85); cursor: pointer; border: 1px solid #f0e6f5; display: flex; justify-content: space-between; align-items: center;">
+        <span style="color: #4a4a5a;">4. 如果忧郁是种病</span>
+        <span style="color: #ffb7b2; font-size: 10px;">▶</span>
+      </div>
+      <div onclick="playSelectedSong(4)" style="padding: 5px 8px; border-radius: 8px; background: rgba(255,255,255,0.85); cursor: pointer; border: 1px solid #f0e6f5; display: flex; justify-content: space-between; align-items: center;">
+        <span style="color: #4a4a5a;">5. 记忆闪帧 我们永别</span>
+        <span style="color: #dcd0e5; font-size: 10px;">▶</span>
+      </div>
+      <div onclick="playSelectedSong(5)" style="padding: 5px 8px; border-radius: 8px; background: rgba(255,255,255,0.85); cursor: pointer; border: 1px solid #f0e6f5; display: flex; justify-content: space-between; align-items: center;">
+        <span style="color: #4a4a5a;">6. 爱是拨不通的电话</span>
+        <span style="color: #ffd1dc; font-size: 10px;">▶</span>
+      </div>
+    </div>
+  </details>
 </div>
 
 <script>
-  // 注入变量默认值 (酒馆挂载时会动态替换)
-  var charName = typeof charName !== 'undefined' ? charName : '江凛';
-  var userName = typeof userName !== 'undefined' ? userName : '言欢';
-  var charAvatarPath = typeof charAvatarPath !== 'undefined' ? charAvatarPath : 'https://i.hd-r.cn/ccd31d5e-1c00-4a8b-a45a-50d9629e422d.png';
-  var userAvatarPath = typeof userAvatarPath !== 'undefined' ? userAvatarPath : 'https://i.hd-r.cn/60f29747-b484-41bb-b02c-b1fa4a82e916.png';
-
-  document.getElementById('char-name-display').innerText = charName;
-  document.getElementById('left-avatar').style.backgroundImage = 'url(' + charAvatarPath + ')';
-
-  // 歌单库
-  var playlist = [
-    { title: "1. 幸福是梦的开始", id: "2690868006" },
-    { title: "2. i cant", id: "2690878269" },
-    { title: "3. 天真", id: "2699493459" },
-    { title: "4. 如果忧郁是种病", id: "2699493584" },
-    { title: "5. 记忆闪帧 我们永别", id: "2690881250" },
-    { title: "6. 爱是拨不通的电话", id: "2699484949" }
+  window.macaronPlaylist = [
+    { name: "1. 幸福是梦的开始", id: "2690868006" },
+    { name: "2. i cant", id: "2690878269" },
+    { name: "3. 天真", id: "2699493459" },
+    { name: "4. 如果忧郁是种病", id: "2699493584" },
+    { name: "5. 记忆闪帧 我们永别", id: "2690881250" },
+    { name: "6. 爱是拨不通的电话", id: "2699484949" }
   ];
-  var songIndex = 0;
-  var audio = document.getElementById('audio-engine');
 
-  function toggleAudio() {
-    var btn = document.getElementById('audio-btn');
+  window.petCurIdx = 0;
+  window.petIsSingle = false;
+
+  window.playSelectedSong = function(idx) {
+    window.petCurIdx = idx;
+    var audio = document.getElementById('core-pet-audio');
+    var title = document.getElementById('pet-current-title');
+    var status = document.getElementById('pet-play-status');
+    var btn = document.getElementById('pet-main-switch');
+    var disc = document.getElementById('pet-vinyl-disc');
+    if (!audio) return;
+
+    var song = window.macaronPlaylist[idx];
+    audio.src = "https://music.163.com/song/media/outer/url?id=" + song.id + ".mp3";
+    title.innerText = song.name;
+
+    audio.play().then(function() {
+      btn.innerText = '⏸';
+      disc.style.animation = 'petDiscRotate 4s linear infinite';
+      status.innerText = '正在播放 🎵';
+      status.style.color = '#a8e6cf';
+    }).catch(function() {
+      status.innerText = '请再次点击播放';
+    });
+  };
+
+  window.togglePetMainPlay = function() {
+    var audio = document.getElementById('core-pet-audio');
+    var btn = document.getElementById('pet-main-switch');
+    var disc = document.getElementById('pet-vinyl-disc');
+    var status = document.getElementById('pet-play-status');
+    if (!audio) return;
+
+    if (!audio.src) {
+      window.playSelectedSong(0);
+      return;
+    }
+
     if (audio.paused) {
-      audio.play().then(() => { btn.innerText = '⏸'; });
+      audio.play().then(function() {
+        btn.innerText = '⏸';
+        disc.style.animation = 'petDiscRotate 4s linear infinite';
+        status.innerText = '正在播放 🎵';
+        status.style.color = '#a8e6cf';
+      });
     } else {
       audio.pause();
       btn.innerText = '▶';
+      disc.style.animation = 'none';
+      status.innerText = '已暂停 ⏸';
+      status.style.color = '#9a9ab0';
     }
+  };
+
+  window.togglePetLoopMode = function() {
+    var audio = document.getElementById('core-pet-audio');
+    var loopBtn = document.getElementById('pet-loop-switch');
+    window.petIsSingle = !window.petIsSingle;
+    if (audio) audio.loop = window.petIsSingle;
+    if (loopBtn) {
+      loopBtn.innerText = window.petIsSingle ? '🔂' : '🔁';
+      loopBtn.title = window.petIsSingle ? '单曲循环' : '列表循环';
+    }
+  };
+
+  var audio = document.getElementById('core-pet-audio');
+  if (audio) {
+    audio.onended = function() {
+      if (!window.petIsSingle) {
+        window.petCurIdx = (window.petCurIdx + 1) % window.macaronPlaylist.length;
+        window.playSelectedSong(window.petCurIdx);
+      }
+    };
   }
 
-  function nextAudio() {
-    songIndex = (songIndex + 1) % playlist.length;
-    audio.src = 'https://music.163.com/song/media/outer/url?id=' + playlist[songIndex].id + '.mp3';
-    document.getElementById('song-name').innerText = playlist[songIndex].title;
-    audio.play().then(() => { document.getElementById('audio-btn').innerText = '⏸'; });
-  }
+  // 自由拖拽
+  var pet = document.getElementById('drag-music-pet');
+  var handle = document.getElementById('drag-handle-bar');
+  if (pet && handle) {
+    var isDragging = false, startX, startY, initLeft, initTop;
 
-  // 消息发送与同步
-  function sendMessage() {
-    var input = document.getElementById('msg-input');
-    var text = input.value.trim();
-    if (!text) return;
-
-    var flow = document.getElementById('message-container');
-    var newMsg = document.createElement('div');
-    newMsg.className = 'msg-row right';
-    newMsg.innerHTML = '<div class="avatar" style="background-image: url(' + userAvatarPath + ');"></div><div class="bubble">' + text + '</div>';
-    flow.appendChild(newMsg);
-    input.value = '';
-    flow.scrollTop = flow.scrollHeight;
-  }
-
-  // 播放器自由拖拽逻辑
-  (function() {
-    var pet = document.getElementById('pet-player');
-    var isDrag = false, startX, startY, initL, initT;
-
-    pet.addEventListener('pointerdown', function(e) {
+    function dragStart(e) {
       if (e.target.tagName.toLowerCase() === 'button') return;
-      isDrag = true;
-      startX = e.clientX;
-      startY = e.clientY;
+      isDragging = true;
+      var clientX = e.clientX || (e.touches && e.touches[0].clientX);
+      var clientY = e.clientY || (e.touches && e.touches[0].clientY);
       var rect = pet.getBoundingClientRect();
-      initL = rect.left;
-      initT = rect.top;
+      initLeft = rect.left;
+      initTop = rect.top;
+      startX = clientX;
+      startY = clientY;
+
       pet.style.right = 'auto';
-      pet.style.left = initL + 'px';
-      pet.style.top = initT + 'px';
-      pet.setPointerCapture(e.pointerId);
-    });
+      pet.style.bottom = 'auto';
+      pet.style.left = initLeft + 'px';
+      pet.style.top = initTop + 'px';
 
-    pet.addEventListener('pointermove', function(e) {
-      if (!isDrag) return;
-      var dx = e.clientX - startX;
-      var dy = e.clientY - startY;
-      pet.style.left = (initL + dx) + 'px';
-      pet.style.top = (initT + dy) + 'px';
-    });
+      window.addEventListener('pointermove', dragging, { passive: false });
+      window.addEventListener('pointerup', dragEnd);
+      window.addEventListener('touchmove', dragging, { passive: false });
+      window.addEventListener('touchend', dragEnd);
+    }
 
-    pet.addEventListener('pointerup', function() { isDrag = false; });
-  })();
+    function dragging(e) {
+      if (!isDragging) return;
+      e.preventDefault();
+      var clientX = e.clientX || (e.touches && e.touches[0].clientX);
+      var clientY = e.clientY || (e.touches && e.touches[0].clientY);
+      pet.style.left = (initLeft + (clientX - startX)) + 'px';
+      pet.style.top = (initTop + (clientY - startY)) + 'px';
+    }
+
+    function dragEnd() {
+      isDragging = false;
+      window.removeEventListener('pointermove', dragging);
+      window.removeEventListener('pointerup', dragEnd);
+      window.removeEventListener('touchmove', dragging);
+      window.removeEventListener('touchend', dragEnd);
+    }
+
+    handle.addEventListener('pointerdown', dragStart);
+    handle.addEventListener('touchstart', dragStart, { passive: false });
+  }
 </script>
 
 </body>
 </html>
-
