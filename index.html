@@ -3,268 +3,925 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Macaron Music Pet</title>
+  <title>iPhone 12 Pro Max // Dynamic Zin-Hai OS</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
       background: transparent;
-      margin: 0;
-      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Microsoft YaHei", sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 6px;
+    }
+    /* iPhone 12 Pro Max 宽屏外壳 */
+    #iphone-body {
+      width: 100%;
+      max-width: 415px;
+      height: 840px;
+      max-height: 95vh;
+      background: #000;
+      border-radius: 48px;
+      border: 7.5px solid #23272f;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.55), 0 0 0 2px rgba(255,255,255,0.12) inset;
+      position: relative;
       overflow: hidden;
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      display: flex;
+      flex-direction: column;
     }
-    #drag-music-pet {
-      position: fixed;
-      top: 18px;
-      right: 16px;
-      width: 230px;
-      max-width: 80vw;
-      background: rgba(253, 251, 254, 0.96);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+    /* 灵动岛 */
+    .island {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 120px;
+      height: 28px;
+      background: #000;
       border-radius: 20px;
-      padding: 10px 12px;
-      border: 1.5px solid #f0e6f5;
-      box-shadow: 0 10px 28px rgba(220, 200, 230, 0.55);
-      color: #5a5a66;
-      user-select: none;
-      -webkit-user-select: none;
-      z-index: 9999999;
-      touch-action: none;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      color: #fff;
+      font-size: 10px;
     }
-    @keyframes petTwinkle {
-      0%, 100% { opacity: 0.2; transform: scale(0.7) rotate(0deg); }
-      50% { opacity: 0.9; transform: scale(1.1) rotate(30deg); filter: drop-shadow(0 0 4px currentColor); }
+    .island-cam { width: 9px; height: 9px; border-radius: 50%; background: #111; border: 1px solid #222; }
+    .island-mic { width: 4px; height: 4px; border-radius: 50%; background: #00f0ff; box-shadow: 0 0 4px #00f0ff; }
+
+    /* 通用图层 */
+    .screen-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: none;
+      flex-direction: column;
+      background-size: cover;
+      background-position: center;
     }
-    @keyframes petDiscRotate {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
+    .screen-layer.active { display: flex; }
+
+    /* 锁屏界面 */
+    #lock-screen {
+      background-image: linear-gradient(rgba(0,0,0,0.25), rgba(0,0,0,0.55)), url('https://img2.tofaka.com/autoupload/f/t15s9/20260823/X9wo/1440X2820/IMG_20260823_223047.jpg/webp');
+      color: #fff;
+      align-items: center;
+      justify-content: space-between;
+      padding: 55px 24px 25px 24px;
     }
+    .pass-dots { display: flex; gap: 15px; margin: 16px 0; }
+    .pass-dot { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid #fff; }
+    .pass-dot.filled { background: #fff; }
+    .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 26px; max-width: 260px; margin-bottom: 16px; }
+    .key-btn {
+      width: 62px; height: 62px; border-radius: 50%; background: rgba(255,255,255,0.18); backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.25); color: #fff; font-size: 21px; font-weight: 500; display: flex;
+      align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s;
+    }
+    .key-btn:active { background: rgba(255,255,255,0.45); transform: scale(0.95); }
+
+    /* 主屏幕桌面 */
+    #home-screen {
+      background-image: linear-gradient(rgba(0,0,0,0.2), rgba(0,0,0,0.4)), url('https://img2.tofaka.com/autoupload/f/t15s9/20260823/gJ41/1440X2820/IMG_20260823_223100.jpg/webp');
+      padding: 52px 20px 25px 20px;
+    }
+    .widget-weather {
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(14px);
+      border-radius: 20px;
+      padding: 14px 18px;
+      color: #fff;
+      margin-bottom: 22px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .app-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px 14px; }
+    .app-item { display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; position: relative; }
+
+    /* 拟真 iOS 拟物+微质感图标 */
+    .app-icon {
+      width: 58px;
+      height: 58px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.35), 0 1px 0 rgba(255,255,255,0.25) inset;
+      transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
+      overflow: hidden;
+    }
+    .app-icon svg { width: 34px; height: 34px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.15)); }
+    .app-icon:active { transform: scale(0.9); }
+    .app-lock-badge {
+      position: absolute;
+      top: -3px;
+      right: 4px;
+      background: #ef4444;
+      color: #fff;
+      font-size: 9px;
+      padding: 1px 4px;
+      border-radius: 6px;
+      font-weight: bold;
+      border: 1px solid #fff;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+      z-index: 2;
+    }
+    .app-name { font-size: 11px; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.8); font-weight: 500; }
+
+    /* 底部 Dock 栏 */
+    .dock-bar {
+      margin-top: auto;
+      background: rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(20px);
+      border-radius: 30px;
+      padding: 8px 14px;
+      display: flex;
+      justify-content: space-around;
+      border: 1px solid rgba(255,255,255,0.25);
+    }
+    .home-indicator {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 130px;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.7);
+      border-radius: 2px;
+      cursor: pointer;
+      z-index: 1000;
+    }
+
+    /* App 视窗通用容器 */
+    .app-view {
+      position: absolute;
+      inset: 0;
+      background: #f8fafc;
+      z-index: 500;
+      display: none;
+      flex-direction: column;
+      padding-top: 42px;
+      padding-bottom: 18px;
+      overflow-y: auto;
+    }
+    .app-view.active { display: flex; }
+    .app-header-nav {
+      position: sticky;
+      top: 0;
+      background: rgba(255,255,255,0.94);
+      backdrop-filter: blur(10px);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #e2e8f0;
+      z-index: 10;
+      font-weight: 700;
+      font-size: 14.5px;
+    }
+
+    /* 微信样式 */
+    .wx-tabs {
+      position: sticky;
+      bottom: 0;
+      background: #fdfbfd;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-around;
+      padding: 6px 0;
+      font-size: 10.5px;
+      color: #64748b;
+      z-index: 10;
+    }
+    .wx-tab-item { display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; }
+    .wx-tab-item.active { color: #07c160; font-weight: bold; }
+    .chat-body { flex: 1; padding: 14px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
+    .chat-row { display: flex; gap: 8px; max-width: 85%; }
+    .chat-row.left { align-self: flex-start; }
+    .chat-row.right { align-self: flex-end; flex-direction: row-reverse; }
+    .chat-avatar { width: 38px; height: 38px; border-radius: 6px; background-size: cover; background-position: center; flex-shrink: 0; }
+    .chat-bubble { padding: 9px 14px; font-size: 13.5px; line-height: 1.5; border-radius: 4px 14px 14px 14px; word-break: break-word; }
+    .chat-row.left .chat-bubble { background: #fff; color: #1e293b; border: 1px solid #e2e8f0; }
+    .chat-row.right .chat-bubble { background: #95ec69; color: #000; border-radius: 14px 4px 14px 14px; }
+    .chat-input-bar { padding: 8px 12px; background: #f1f5f9; display: flex; gap: 8px; border-top: 1px solid #e2e8f0; align-items: center; }
+    .chat-input-box { flex: 1; height: 36px; border-radius: 18px; border: 1px solid #cbd5e1; padding: 0 14px; font-size: 13px; outline: none; background: #fff; }
+    .chat-send-btn { background: #07c160; color: #fff; border: none; padding: 0 14px; height: 36px; border-radius: 18px; font-size: 12px; font-weight: bold; cursor: pointer; }
+
+    /* 推特卡片 */
+    .tweet-card { padding: 14px 16px; border-bottom: 1px solid #f1f5f9; display: flex; gap: 10px; background: #fff; }
+    .tweet-actions { display: flex; justify-content: space-between; max-width: 260px; font-size: 12px; color: #64748b; margin-top: 6px; }
+    .tweet-act-btn { cursor: pointer; display: flex; align-items: center; gap: 4px; }
+    .tweet-act-btn.liked { color: #f43f5e !important; font-weight: bold; }
+
+    /* 相册网格 */
+    .photo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; padding: 2px; }
+    .photo-item { aspect-ratio: 1/1; background-size: cover; background-position: center; cursor: pointer; position: relative; }
+
+    /* AO3 样式 */
+    .ao3-tag { background: #e2e8f0; color: #475569; padding: 2px 6px; border-radius: 4px; font-size: 10px; margin-right: 4px; }
+    .ao3-rating { background: #dc2626; color: #fff; padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: bold; }
   </style>
 </head>
 <body>
 
-<div id="drag-music-pet">
-  <!-- 梦幻微型星芒特效 -->
-  <div style="position: absolute; top: -6px; left: -6px; right: -6px; bottom: -6px; pointer-events: none; overflow: hidden; border-radius: 24px; z-index: 0;">
-    <div style="position: absolute; top: 10%; left: 10%; font-size: 10px; color: #ffd1dc; animation: petTwinkle 2.5s infinite ease-in-out;">✦</div>
-    <div style="position: absolute; top: 15%; right: 12%; font-size: 11px; color: #c7ceea; animation: petTwinkle 3.5s infinite ease-in-out 0.8s;">★</div>
-    <div style="position: absolute; bottom: 12%; left: 8%; font-size: 9px; color: #a8e6cf; animation: petTwinkle 3s infinite ease-in-out 0.4s;">✧</div>
-  </div>
+<div id="iphone-body">
 
-  <!-- 顶部拖拽把手区 -->
-  <div id="drag-handle-bar" style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 6px; border-bottom: 1px dashed #ede4f2; margin-bottom: 8px; cursor: move;">
-    <div style="font-size: 10.5px; font-weight: bold; color: #7a7a8c; display: flex; align-items: center; gap: 4px;">
-      <span style="color: #ffb7b2;">⌯'ㅅ'⌯</span>
-      <span>STAR MUSIC (按住拖动)</span>
-    </div>
-    <div style="display: flex; gap: 3px;">
-      <span style="width: 6px; height: 6px; border-radius: 50%; background: #a8e6cf; display: inline-block;"></span>
-      <span style="width: 6px; height: 6px; border-radius: 50%; background: #ffd1dc; display: inline-block;"></span>
-      <span style="width: 6px; height: 6px; border-radius: 50%; background: #c7ceea; display: inline-block;"></span>
+  <!-- 灵动岛 -->
+  <div class="island">
+    <span style="font-size:9px;color:#38bdf8;" id="island-signal">Zin-Hai 5G</span>
+    <div style="display:flex;align-items:center;gap:6px;">
+      <div class="island-mic"></div>
+      <div class="island-cam"></div>
     </div>
   </div>
 
-  <!-- 底层音频标签 -->
-  <audio id="core-pet-audio" preload="auto"></audio>
+  <!-- ================= 1. 锁屏界面 ================= -->
+  <div id="lock-screen" class="screen-layer active">
+    <div style="text-align:center;">
+      <div style="font-size:12.5px;font-weight:500;letter-spacing:1px;opacity:0.9;">11月11日 星期二</div>
+      <div style="font-size:60px;font-weight:200;letter-spacing:-1px;margin-top:2px;">02:45</div>
+      <div style="font-size:11.5px;opacity:0.8;margin-top:3px;">🔒 输入江凛生日解锁 (1111)</div>
+    </div>
 
-  <!-- 正在播放展示栏 -->
-  <div style="display: flex; align-items: center; gap: 10px; position: relative; z-index: 1;">
-    <div id="pet-vinyl-disc" style="width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(135deg, #2b2b36, #141419); padding: 2px; box-shadow: 0 3px 8px rgba(0,0,0,0.18); flex-shrink: 0; display: flex; align-items: center; justify-content: center;">
-      <div style="width: 15px; height: 15px; border-radius: 50%; background: #f0e6f5; border: 1.5px solid #ffffff; display: flex; align-items: center; justify-content: center; font-size: 8px;">
-        🎵
+    <div class="pass-dots">
+      <div class="pass-dot" id="dot-0"></div>
+      <div class="pass-dot" id="dot-1"></div>
+      <div class="pass-dot" id="dot-2"></div>
+      <div class="pass-dot" id="dot-3"></div>
+    </div>
+
+    <div class="keypad">
+      <div class="key-btn" onclick="pressKey('1')">1</div>
+      <div class="key-btn" onclick="pressKey('2')">2</div>
+      <div class="key-btn" onclick="pressKey('3')">3</div>
+      <div class="key-btn" onclick="pressKey('4')">4</div>
+      <div class="key-btn" onclick="pressKey('5')">5</div>
+      <div class="key-btn" onclick="pressKey('6')">6</div>
+      <div class="key-btn" onclick="pressKey('7')">7</div>
+      <div class="key-btn" onclick="pressKey('8')">8</div>
+      <div class="key-btn" onclick="pressKey('9')">9</div>
+      <div class="key-btn" style="font-size:11px;" onclick="unlockDirect()">一键</div>
+      <div class="key-btn" onclick="pressKey('0')">0</div>
+      <div class="key-btn" style="font-size:11px;" onclick="clearPass()">清除</div>
+    </div>
+
+    <div style="font-size:10.5px;opacity:0.65;">轻按密码或输入 1111 解锁</div>
+  </div>
+
+  <!-- ================= 2. 主屏幕桌面 (全新矢量拟真图标) ================= -->
+  <div id="home-screen" class="screen-layer">
+    <!-- 天气组件 -->
+    <div class="widget-weather">
+      <div>
+        <div style="font-size:11px;opacity:0.85;">津海市 · 下城区</div>
+        <div style="font-size:32px;font-weight:300;">14°</div>
+        <div style="font-size:11px;">暴雨 · 湿度 98%</div>
+      </div>
+      <div style="font-size:34px;">🌧️</div>
+    </div>
+
+    <!-- App 网格 (全新设计) -->
+    <div class="app-grid">
+      <!-- 微信 (官方质感渐变+微立体) -->
+      <div class="app-item" onclick="openApp('app-wechat')">
+        <div class="app-icon" style="background: linear-gradient(180deg, #2bdd72 0%, #07c160 100%);">
+          <svg viewBox="0 0 24 24" fill="#ffffff"><path d="M9.5 4C5.36 4 2 6.91 2 10.5c0 1.99.98 3.78 2.53 4.99L3.8 18.2l3.03-1.52c.83.21 1.72.32 2.67.32.34 0 .68-.02 1-.05-.28-.61-.44-1.28-.44-1.99 0-3.04 2.91-5.5 6.5-5.5.48 0 .94.05 1.39.14C17.43 6.42 13.82 4 9.5 4zm-2.25 4c.69 0 1.25.56 1.25 1.25s-.56 1.25-1.25 1.25S6 9.94 6 9.25 6.56 8 7.25 8zm4.5 0c.69 0 1.25.56 1.25 1.25s-.56 1.25-1.25 1.25S10.5 9.94 10.5 9.25 11.06 8 11.75 8zm4.75 3.5c-3.04 0-5.5 2.01-5.5 4.5 0 1.37.75 2.6 1.93 3.44l-.62 2.06 2.25-1.12c.62.16 1.27.24 1.94.24 3.04 0 5.5-2.01 5.5-4.5s-2.46-4.62-5.5-4.62zm-2 2.75c.41 0 .75.34.75.75s-.34.75-.75.75-.75-.34-.75-.75.34-.75.75-.75zm4 0c.41 0 .75.34.75.75s-.34.75-.75.75-.75-.34-.75-.75.34-.75.75-.75z"/></svg>
+        </div>
+        <div class="app-name">微信</div>
+      </div>
+
+      <!-- Twitter / X (哑光黑底白标) -->
+      <div class="app-item" onclick="checkLockAndOpen('app-twitter')">
+        <div class="app-icon" style="background: linear-gradient(180deg, #1c1c1e 0%, #000000 100%);">
+          <svg viewBox="0 0 24 24" fill="#ffffff"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        </div>
+        <div class="app-lock-badge" id="badge-twitter">🔒 100%</div>
+        <div class="app-name">Twitter</div>
+      </div>
+
+      <!-- Safari / AO3 (经典罗盘设计) -->
+      <div class="app-item" onclick="openApp('app-safari')">
+        <div class="app-icon" style="background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#0284c7"/><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm2.5-12.5l-6 2.5 2.5 6 6-2.5-2.5-6zm-.88 3.62l-1.77.74.74-1.77 1.03 1.03z" fill="#ffffff"/></svg>
+        </div>
+        <div class="app-name">AO3</div>
+      </div>
+
+      <!-- 相册 (iOS 经典八色花瓣) -->
+      <div class="app-item" onclick="checkLockAndOpen('app-photos')">
+        <div class="app-icon" style="background: #ffffff;">
+          <svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 00-3 3v2h6V6a3 3 0 00-3-3z" fill="#ff4b4b"/><path d="M18 6a3 3 0 00-3 3v2h6V9a3 3 0 00-3-3z" fill="#ff8533"/><path d="M21 12a3 3 0 00-3-3h-2v6h2a3 3 0 003-3z" fill="#ffd11a"/><path d="M18 18a3 3 0 003-3h-2v-6h-2v6a3 3 0 001 3z" fill="#66cc33"/><path d="M12 21a3 3 0 003-3v-2H9v2a3 3 0 003 3z" fill="#3399ff"/><path d="M6 18a3 3 0 003-3v-2H3v2a3 3 0 003 3z" fill="#6666ff"/><path d="M3 12a3 3 0 003 3h2V9H6a3 3 0 00-3 3z" fill="#cc33ff"/><path d="M6 6a3 3 0 00-3 3h2v2h2V9a3 3 0 00-1-3z" fill="#ff3399"/></svg>
+        </div>
+        <div class="app-lock-badge" id="badge-photos">🔒 100%</div>
+        <div class="app-name">相册</div>
+      </div>
+
+      <!-- 便签 (横格黄白纸纹理) -->
+      <div class="app-item" onclick="openApp('app-notes')">
+        <div class="app-icon" style="background: linear-gradient(180deg, #fef08a 0%, #fde047 18%, #ffffff 19%, #ffffff 100%);">
+          <svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" fill="#f59e0b"/></svg>
+        </div>
+        <div class="app-name">便签</div>
+      </div>
+
+      <!-- 天气 (蓝天白云太阳) -->
+      <div class="app-item" onclick="openApp('app-weather')">
+        <div class="app-icon" style="background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);">
+          <svg viewBox="0 0 24 24"><path d="M6.5 19a4.5 4.5 0 01-.47-8.98A6 6 0 0117.8 8.1 4.5 4.5 0 0118.5 19H6.5z" fill="#ffffff"/><circle cx="16" cy="8" r="3" fill="#fde047"/></svg>
+        </div>
+        <div class="app-name">天气</div>
+      </div>
+
+      <!-- 抖音 (立体青红错位音符) -->
+      <div class="app-item" onclick="alert('【抖音】当前网络处于下城区暗网频段，暂未开放公网刷新。')">
+        <div class="app-icon" style="background: #111113;">
+          <svg viewBox="0 0 24 24"><path d="M16.5 3c.4 2.2 1.8 3.8 4 4.2v3.1c-1.6 0-3.1-.6-4.3-1.6v6.8a5.5 5.5 0 11-5.5-5.5c.5 0 1 .1 1.5.2v3.2c-.5-.2-1-.3-1.5-.3a2.3 2.3 0 102.3 2.3V3h3.5z" fill="#00f0ff"/><path d="M16.8 3.3c.4 2.2 1.8 3.8 4 4.2v2.5c-1.6 0-3.1-.6-4.3-1.6v7.4a5.5 5.5 0 11-5.5-5.5c.5 0 1 .1 1.5.2v2.6c-.5-.2-1-.3-1.5-.3a2.3 2.3 0 102.3 2.3V3.3h3.5z" fill="#ff0055" style="mix-blend-mode: screen;"/></svg>
+        </div>
+        <div class="app-name">抖音</div>
+      </div>
+
+      <!-- 设置 (iOS 机械齿轮) -->
+      <div class="app-item" onclick="openApp('app-settings')">
+        <div class="app-icon" style="background: linear-gradient(180deg, #94a3b8 0%, #475569 100%);">
+          <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z" fill="#ffffff"/></svg>
+        </div>
+        <div class="app-name">设置</div>
       </div>
     </div>
 
-    <div style="flex: 1; min-width: 0;">
-      <div id="pet-current-title" style="font-size: 11.5px; font-weight: bold; color: #4a4a5a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-        点击下方列表选歌
+    <!-- 底部 Dock (iOS 经典四图标) -->
+    <div class="dock-bar">
+      <div class="app-item" onclick="openApp('app-wechat')">
+        <div class="app-icon" style="width:48px;height:48px;background: linear-gradient(180deg, #2bdd72 0%, #07c160 100%);">
+          <svg viewBox="0 0 24 24" fill="#ffffff" style="width:28px;height:28px;"><path d="M9.5 4C5.36 4 2 6.91 2 10.5c0 1.99.98 3.78 2.53 4.99L3.8 18.2l3.03-1.52c.83.21 1.72.32 2.67.32.34 0 .68-.02 1-.05-.28-.61-.44-1.28-.44-1.99 0-3.04 2.91-5.5 6.5-5.5.48 0 .94.05 1.39.14C17.43 6.42 13.82 4 9.5 4zm-2.25 4c.69 0 1.25.56 1.25 1.25s-.56 1.25-1.25 1.25S6 9.94 6 9.25 6.56 8 7.25 8zm4.5 0c.69 0 1.25.56 1.25 1.25s-.56 1.25-1.25 1.25S10.5 9.94 10.5 9.25 11.06 8 11.75 8zm4.75 3.5c-3.04 0-5.5 2.01-5.5 4.5 0 1.37.75 2.6 1.93 3.44l-.62 2.06 2.25-1.12c.62.16 1.27.24 1.94.24 3.04 0 5.5-2.01 5.5-4.5s-2.46-4.62-5.5-4.62zm-2 2.75c.41 0 .75.34.75.75s-.34.75-.75.75-.75-.34-.75-.75.34-.75.75-.75zm4 0c.41 0 .75.34.75.75s-.34.75-.75.75-.75-.34-.75-.75.34-.75.75-.75z"/></svg>
+        </div>
       </div>
-      <div id="pet-play-status" style="font-size: 9px; color: #9a9ab0; margin-top: 1px;">
-        待机中 · 点歌即播
+      <div class="app-item" onclick="checkLockAndOpen('app-twitter')">
+        <div class="app-icon" style="width:48px;height:48px;background: linear-gradient(180deg, #1c1c1e 0%, #000000 100%);">
+          <svg viewBox="0 0 24 24" fill="#ffffff" style="width:26px;height:26px;"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        </div>
       </div>
-
-      <div style="display: flex; align-items: center; gap: 8px; margin-top: 5px;">
-        <button id="pet-main-switch" onclick="togglePetMainPlay()" style="background: linear-gradient(135deg, #ffd1dc, #e8dff0); border: none; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; cursor: pointer; color: #4a4a5a; box-shadow: 0 2px 6px rgba(255, 209, 220, 0.6); padding: 0;">
-          ▶
-        </button>
-        <button id="pet-loop-switch" onclick="togglePetLoopMode()" title="列表循环 / 单曲循环" style="background: none; border: none; font-size: 11px; cursor: pointer; color: #8a8a9a; padding: 0;">
-          🔁
-        </button>
+      <div class="app-item" onclick="openApp('app-safari')">
+        <div class="app-icon" style="width:48px;height:48px;background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);">
+          <svg viewBox="0 0 24 24" style="width:30px;height:30px;"><circle cx="12" cy="12" r="10" fill="#0284c7"/><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm2.5-12.5l-6 2.5 2.5 6 6-2.5-2.5-6zm-.88 3.62l-1.77.74.74-1.77 1.03 1.03z" fill="#ffffff"/></svg>
+        </div>
+      </div>
+      <div class="app-item" onclick="checkLockAndOpen('app-photos')">
+        <div class="app-icon" style="width:48px;height:48px;background: #ffffff;">
+          <svg viewBox="0 0 24 24" style="width:30px;height:30px;"><path d="M12 3a3 3 0 00-3 3v2h6V6a3 3 0 00-3-3z" fill="#ff4b4b"/><path d="M18 6a3 3 0 00-3 3v2h6V9a3 3 0 00-3-3z" fill="#ff8533"/><path d="M21 12a3 3 0 00-3-3h-2v6h2a3 3 0 003-3z" fill="#ffd11a"/><path d="M18 18a3 3 0 003-3h-2v-6h-2v6a3 3 0 001 3z" fill="#66cc33"/><path d="M12 21a3 3 0 003-3v-2H9v2a3 3 0 003 3z" fill="#3399ff"/><path d="M6 18a3 3 0 003-3v-2H3v2a3 3 0 003 3z" fill="#6666ff"/><path d="M3 12a3 3 0 003 3h2V9H6a3 3 0 00-3 3z" fill="#cc33ff"/><path d="M6 6a3 3 0 00-3 3h2v2h2V9a3 3 0 00-1-3z" fill="#ff3399"/></svg>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- 同色系曲目点播列表 -->
-  <details open style="margin-top: 8px; border-top: 1px dashed #ede4f2; padding-top: 6px; position: relative; z-index: 1;">
-    <summary style="cursor: pointer; font-size: 10px; font-weight: bold; color: #8a8a9a; list-style: none; display: flex; justify-content: space-between; align-items: center;">
-      <span>📑 歌曲列表 (6首)</span>
-      <span style="font-size: 9px; color: #c7ceea;">收起/展开 ▾</span>
-    </summary>
+  <!-- ================= 3. 各 App 视窗 ================= -->
 
-    <div style="max-height: 140px; overflow-y: auto; margin-top: 6px; display: flex; flex-direction: column; gap: 4px; font-size: 10.5px; padding-right: 2px;">
-      <div onclick="playSelectedSong(0)" style="padding: 5px 8px; border-radius: 8px; background: rgba(255,255,255,0.85); cursor: pointer; border: 1px solid #f0e6f5; display: flex; justify-content: space-between; align-items: center;">
-        <span style="color: #4a4a5a;">1. 幸福是梦的开始</span>
-        <span style="color: #ffb7b2; font-size: 10px;">▶</span>
+  <!-- [APP 1: 微信 - 动态收发 & 朋友圈 & 个人主页] -->
+  <div id="app-wechat" class="app-view">
+    <!-- 聊天页 -->
+    <div id="wx-page-chat" style="display:flex;flex-direction:column;flex:1;">
+      <div class="app-header-nav">
+        <span onclick="closeApp()" style="cursor:pointer;color:#0284c7;">⟨ 退出</span>
+        <span>江凛 (5)</span>
+        <span onclick="openApp('app-settings')" style="font-size:11px;color:#07c160;cursor:pointer;">API⚙️</span>
       </div>
-      <div onclick="playSelectedSong(1)" style="padding: 5px 8px; border-radius: 8px; background: rgba(255,255,255,0.85); cursor: pointer; border: 1px solid #f0e6f5; display: flex; justify-content: space-between; align-items: center;">
-        <span style="color: #4a4a5a;">2. i cant</span>
-        <span style="color: #a8e6cf; font-size: 10px;">▶</span>
+
+      <div class="chat-body" id="chat-stream">
+        <!-- 动态消息流容器 -->
       </div>
-      <div onclick="playSelectedSong(2)" style="padding: 5px 8px; border-radius: 8px; background: rgba(255,255,255,0.85); cursor: pointer; border: 1px solid #f0e6f5; display: flex; justify-content: space-between; align-items: center;">
-        <span style="color: #4a4a5a;">3. 天真</span>
-        <span style="color: #c7ceea; font-size: 10px;">▶</span>
-      </div>
-      <div onclick="playSelectedSong(3)" style="padding: 5px 8px; border-radius: 8px; background: rgba(255,255,255,0.85); cursor: pointer; border: 1px solid #f0e6f5; display: flex; justify-content: space-between; align-items: center;">
-        <span style="color: #4a4a5a;">4. 如果忧郁是种病</span>
-        <span style="color: #ffb7b2; font-size: 10px;">▶</span>
-      </div>
-      <div onclick="playSelectedSong(4)" style="padding: 5px 8px; border-radius: 8px; background: rgba(255,255,255,0.85); cursor: pointer; border: 1px solid #f0e6f5; display: flex; justify-content: space-between; align-items: center;">
-        <span style="color: #4a4a5a;">5. 记忆闪帧 我们永别</span>
-        <span style="color: #dcd0e5; font-size: 10px;">▶</span>
-      </div>
-      <div onclick="playSelectedSong(5)" style="padding: 5px 8px; border-radius: 8px; background: rgba(255,255,255,0.85); cursor: pointer; border: 1px solid #f0e6f5; display: flex; justify-content: space-between; align-items: center;">
-        <span style="color: #4a4a5a;">6. 爱是拨不通的电话</span>
-        <span style="color: #ffd1dc; font-size: 10px;">▶</span>
+
+      <div class="chat-input-bar">
+        <input type="text" id="chat-msg-input" class="chat-input-box" placeholder="发送消息给江凛..." onkeydown="if(event.key==='Enter')sendWeChatMessage()">
+        <button class="chat-send-btn" onclick="sendWeChatMessage()">发送</button>
       </div>
     </div>
-  </details>
+
+    <!-- 朋友圈 -->
+    <div id="wx-page-moments" style="display:none;flex-direction:column;flex:1;background:#fff;">
+      <div class="app-header-nav">
+        <span onclick="switchWxTab('chat')" style="cursor:pointer;color:#07c160;">⟨ 微信</span>
+        <span>朋友圈</span>
+        <span onclick="promptPostMoment()" style="cursor:pointer;">📷+</span>
+      </div>
+      <div style="height:140px;background-image:url('https://img2.tofaka.com/autoupload/f/t15s9/20260823/jCfS/1600X2848/1787420788238.png/webp');background-size:cover;background-position:center 25%;position:relative;">
+        <div style="position:absolute;bottom:-18px;right:14px;display:flex;align-items:center;gap:8px;">
+          <span style="color:#fff;font-size:13px;font-weight:bold;text-shadow:0 1px 3px rgba(0,0,0,0.8);">江凛</span>
+          <div style="width:52px;height:52px;border-radius:8px;border:2px solid #fff;background-image:url('https://i.hd-r.cn/9062ca9b-3e14-4208-bca2-fdb07cc9a8ef.png');background-size:cover;"></div>
+        </div>
+      </div>
+      <div id="moments-stream" style="padding:30px 14px 14px 14px;display:flex;flex-direction:column;gap:16px;">
+        <!-- 朋友圈动态流容器 -->
+      </div>
+    </div>
+
+    <!-- “我” -->
+    <div id="wx-page-me" style="display:none;flex-direction:column;flex:1;background:#f1f5f9;">
+      <div class="app-header-nav">
+        <span onclick="switchWxTab('chat')" style="cursor:pointer;color:#07c160;">⟨ 微信</span>
+        <span>我</span>
+        <span>⚙️</span>
+      </div>
+      <div style="background:#fff;padding:16px;display:flex;gap:12px;align-items:center;margin-bottom:10px;">
+        <div style="width:56px;height:56px;border-radius:8px;background-image:url('https://i.hd-r.cn/9062ca9b-3e14-4208-bca2-fdb07cc9a8ef.png');background-size:cover;"></div>
+        <div>
+          <div style="font-size:15px;font-weight:bold;">江凛</div>
+          <div style="font-size:11px;color:#64748b;margin-top:2px;">微信号: Lin_1111</div>
+          <div style="font-size:10px;color:#07c160;border:1px solid #07c160;border-radius:4px;padding:0 4px;width:fit-content;margin-top:4px;">+ 状态: 修车中</div>
+        </div>
+      </div>
+      <div style="background:#fff;padding:12px 16px;font-size:12.5px;display:flex;justify-content:space-between;border-bottom:1px solid #f1f5f9;" onclick="switchWxTab('moments')">
+        <span>朋友圈相册</span><span style="color:#94a3b8;">></span>
+      </div>
+      <div style="background:#fff;padding:12px 16px;font-size:12.5px;display:flex;justify-content:space-between;border-bottom:1px solid #f1f5f9;">
+        <span>服务与钱包</span><span style="color:#94a3b8;">></span>
+      </div>
+      <div style="background:#fff;padding:12px 16px;font-size:12.5px;display:flex;justify-content:space-between;" onclick="openApp('app-settings')">
+        <span>设置与好感度</span><span style="color:#94a3b8;">></span>
+      </div>
+    </div>
+
+    <!-- 微信底部 Tab -->
+    <div class="wx-tabs">
+      <div class="wx-tab-item active" id="tab-wx-chat" onclick="switchWxTab('chat')"><span>💬</span><span>微信</span></div>
+      <div class="wx-tab-item" id="tab-wx-moments" onclick="switchWxTab('moments')"><span>✨</span><span>朋友圈</span></div>
+      <div class="wx-tab-item" id="tab-wx-me" onclick="switchWxTab('me')"><span>👤</span><span>我</span></div>
+    </div>
+  </div>
+
+  <!-- [APP 2: Twitter / X - 动态流与实时交互] -->
+  <div id="app-twitter" class="app-view" style="background:#fff;">
+    <div class="app-header-nav">
+      <span onclick="closeApp()" style="cursor:pointer;color:#1d9bf0;">⟨ 退出</span>
+      <span>江凛的主页</span>
+      <div style="display:flex;gap:6px;">
+        <button onclick="promptNewTweet()" style="background:#1d9bf0;color:#fff;border:none;border-radius:14px;padding:3px 10px;font-size:11px;cursor:pointer;">发帖+</button>
+        <button id="tw-follow-btn" onclick="toggleFollow()" style="background:#0f1419;color:#fff;border:none;border-radius:14px;padding:3px 10px;font-size:11px;cursor:pointer;">已关注</button>
+      </div>
+    </div>
+    <div style="height:110px;background-image:url('https://img2.tofaka.com/autoupload/f/t15s9/20260823/jCfS/1600X2848/1787420788238.png/webp');background-size:cover;background-position:center 25%;"></div>
+    <div style="padding:0 14px 10px 14px;">
+      <div style="width:64px;height:64px;border-radius:50%;border:3px solid #fff;margin-top:-32px;background-image:url('https://i.hd-r.cn/9062ca9b-3e14-4208-bca2-fdb07cc9a8ef.png');background-size:cover;background-position:center;"></div>
+      <div style="font-size:16px;font-weight:800;margin-top:4px;">江凛 🔒</div>
+      <div style="font-size:12px;color:#64748b;">@Lin_ZinHai · 仅对 {user} 可见</div>
+      <div style="font-size:12px;line-height:1.4;margin:6px 0;">钥匙只有一把，爱来不来。手贱乱拍就做好被按住的准备。</div>
+    </div>
+    <div id="twitter-timeline" style="display:flex;flex-direction:column;border-top:1px solid #f1f5f9;">
+      <!-- 推特动态流容器 -->
+    </div>
+  </div>
+
+  <!-- [APP 3: Safari 浏览器 - 动态 AO3 R-18 文库] -->
+  <div id="app-safari" class="app-view" style="background:#fff;">
+    <div class="app-header-nav" style="background:#900;color:#fff;">
+      <span onclick="closeApp()" style="cursor:pointer;">⟨ 退出</span>
+      <span>Archive of Our Own (AO3)</span>
+      <span onclick="promptNewAo3Chapter()" style="font-size:12px;cursor:pointer;">添加+</span>
+    </div>
+    <div style="background:#f4f4f4;padding:6px 12px;border-bottom:1px solid #ddd;font-size:11px;color:#666;display:flex;align-items:center;gap:6px;">
+      <span>🔒</span><span>archiveofourown.org/works/994111/chapters</span>
+    </div>
+    <div id="ao3-content-area" style="padding:14px;overflow-y:auto;">
+      <!-- 动态 AO3 章节容器 -->
+    </div>
+  </div>
+
+  <!-- [APP 4: 相册 Photos - 动态图库] -->
+  <div id="app-photos" class="app-view">
+    <div class="app-header-nav">
+      <span onclick="closeApp()" style="cursor:pointer;color:#0284c7;">⟨ 图库</span>
+      <span>全部照片 (<span id="photo-count">0</span>)</span>
+      <span onclick="promptAddPhoto()" style="font-size:12px;cursor:pointer;color:#0284c7;">上传+</span>
+    </div>
+    <div class="photo-grid" id="photos-container">
+      <!-- 动态相册网格 -->
+    </div>
+  </div>
+
+  <!-- [APP 5: 便签 Notes] -->
+  <div id="app-notes" class="app-view">
+    <div class="app-header-nav">
+      <span onclick="closeApp()" style="cursor:pointer;color:#f59e0b;">⟨ 便签夹</span>
+      <span>备忘录 (3)</span>
+      <span style="color:#f59e0b;">编辑</span>
+    </div>
+    <div class="note-card" style="background:#fff;border-radius:12px;padding:12px;margin:10px 14px;border:1px solid #f1f5f9;">
+      <div style="font-weight:700;font-size:13px;color:#1e293b;">机车化油器与零件清单</div>
+      <div style="font-size:11px;color:#64748b;margin:4px 0;">昨天 18:20</div>
+      <div style="font-size:12px;color:#334155;line-height:1.5;">订购两组高压点火线圈，避震阻尼油换成5W。跨海桥封路期间别上高速。</div>
+    </div>
+    <div class="note-card" style="background:#fff;border-radius:12px;padding:12px;margin:10px 14px;border-left:3px solid #f43f5e;border:1px solid #f1f5f9;">
+      <div style="font-weight:700;font-size:13px;color:#1e293b;">关于 {user} 的提醒事项 (锁定)</div>
+      <div style="font-size:11px;color:#64748b;margin:4px 0;">前天 02:10</div>
+      <div style="font-size:12px;color:#334155;line-height:1.5;">1. 不准在身上留机油和血腥味。<br>2. 冰箱常备冰镇乌龙茶。<br>3. 下次打架别见血，免得某人又皱着眉头拿棉签按半天。</div>
+    </div>
+  </div>
+
+  <!-- [APP 6: 天气 Weather - 指定新背景图] -->
+  <div id="app-weather" class="app-view" style="background-image: linear-gradient(rgba(0,0,0,0.35), rgba(0,0,0,0.65)), url('https://img2.tofaka.com/autoupload/f/t15s9/20260823/26TI/1080X2340/IMG_20260823_225042.jpg/webp'); background-size: cover; background-position: center; color:#fff;">
+    <div class="app-header-nav" style="background:transparent;border:none;color:#fff;">
+      <span onclick="closeApp()" style="cursor:pointer;">⟨ 城市</span>
+      <span>津海市</span>
+      <span>°C</span>
+    </div>
+    <div style="text-align:center;padding:30px 16px 20px 16px;">
+      <div style="font-size:26px;font-weight:700;letter-spacing:1px;text-shadow:0 2px 8px rgba(0,0,0,0.8);">下城区 · 暴雨</div>
+      <div style="font-size:68px;font-weight:200;text-shadow:0 2px 10px rgba(0,0,0,0.8);">14°</div>
+      <div style="font-size:13px;opacity:0.9;text-shadow:0 1px 4px rgba(0,0,0,0.8);margin-top:4px;">空气湿度 98% · 东北风 4级</div>
+      <div style="margin-top:30px;background:rgba(0,0,0,0.45);backdrop-filter:blur(10px);border-radius:16px;padding:14px;border:1px solid rgba(255,255,255,0.15);text-align:left;font-size:12px;line-height:1.8;">
+        <div>🌧️ <span style="font-weight:bold;">降水预警:</span> 未来6小时持续强暴雨。</div>
+        <div>🏍️ <span style="font-weight:bold;">路况提醒:</span> 跨海大桥与九道巷路段积水严重，建议留在室内。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- [APP 7: 设置与好感度管理] -->
+  <div id="app-settings" class="app-view" style="background:#f1f5f9;">
+    <div class="app-header-nav">
+      <span onclick="closeApp()" style="cursor:pointer;color:#0284c7;">⟨ 设置</span>
+      <span>系统与好感度</span>
+      <span></span>
+    </div>
+    <div style="padding:16px;">
+      <!-- 好感度调节器 -->
+      <div style="background:#fff;border-radius:14px;padding:14px;margin-bottom:14px;">
+        <div style="font-weight:bold;font-size:13px;margin-bottom:4px;">江凛攻略进度 (当前好感度):</div>
+        <div style="display:flex;align-items:center;gap:10px;margin:8px 0;">
+          <input type="range" id="affection-range" min="0" max="100" value="0" style="flex:1;" oninput="updateAffection(this.value)">
+          <span id="affection-val-text" style="font-weight:bold;color:#f43f5e;font-size:14px;">0%</span>
+        </div>
+        <div style="font-size:10.5px;color:#64748b;">* 当好感度达到 100% 时，Twitter 与相册的隐私应用锁将自动解除！</div>
+      </div>
+
+      <!-- API 接口配置 -->
+      <div style="background:#fff;border-radius:14px;padding:14px;">
+        <div style="font-weight:bold;font-size:13px;margin-bottom:4px;">微信智能回复 API 配置:</div>
+        <input type="text" id="setting-api-url" placeholder="API 地址 (如: https://api.openai.com/v1/chat/completions)" style="width:100%;height:32px;margin:6px 0;padding:0 8px;font-size:11px;border:1px solid #cbd5e1;border-radius:6px;">
+        <input type="password" id="setting-api-key" placeholder="API Key (sk-...)" style="width:100%;height:32px;margin-bottom:8px;padding:0 8px;font-size:11px;border:1px solid #cbd5e1;border-radius:6px;">
+        <button onclick="saveGlobalApi()" style="background:#0284c7;color:#fff;border:none;border-radius:6px;padding:6px 14px;font-size:11px;cursor:pointer;">保存 API 设置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部通用返回 Home Bar -->
+  <div class="home-indicator" onclick="closeApp()"></div>
+
 </div>
 
 <script>
-  window.macaronPlaylist = [
-    { name: "1. 幸福是梦的开始", id: "2690868006" },
-    { name: "2. i cant", id: "2690878269" },
-    { name: "3. 天真", id: "2699493459" },
-    { name: "4. 如果忧郁是种病", id: "2699493584" },
-    { name: "5. 记忆闪帧 我们永别", id: "2690881250" },
-    { name: "6. 爱是拨不通的电话", id: "2699484949" }
+  // ================= 1. 全局外部媒体库与持久化状态 =================
+  window.JianglinMediaPool = [
+    { type: 'image', url: 'https://img2.tofaka.com/autoupload/f/t15s9/20260823/j2sx/1532X2732/IMG_20260823_214944.png/webp', title: '床照私密' },
+    { type: 'image', url: 'https://img2.tofaka.com/autoupload/f/t15s9/20260823/XTCD/1728X2304/IMG_20260823_215004.png/webp', title: '猫耳自拍' },
+    { type: 'image', url: 'https://img2.tofaka.com/autoupload/f/t15s9/20260823/dGX8/1696X2560/1787493503565.png/webp', title: '洗脸泡沫' },
+    { type: 'image', url: 'https://img2.tofaka.com/autoupload/f/t15s9/20260823/Pa8q/1696X2560/1787493704551.png/webp', title: '浴室抓拍' },
+    { type: 'image', url: 'https://img2.tofaka.com/autoupload/f/t15s9/20260823/jCfS/1600X2848/1787420788238.png/webp', title: '机车壁纸' },
+    { type: 'video', url: 'https://img2.tofaka.com/autoupload/f/t15s9/20260823/B8Up/1787420593324..mp4', title: '抖舞录像' }
   ];
 
-  window.petCurIdx = 0;
-  window.petIsSingle = false;
+  // ================= 2. 动态数据源 =================
+  let defaultTweets = [
+    { id: 1, text: "床单洗过了，全是你喜欢的雪松味。……还不滚过来？等我过去抱你？", img: "https://img2.tofaka.com/autoupload/f/t15s9/20260823/j2sx/1532X2732/IMG_20260823_214944.png/webp", time: "10分钟前", likes: 1 },
+    { id: 2, text: "愿赌服输，带子买小了勒得耳朵疼。敢截图给别人看，明天就让你下不了床。", img: "https://img2.tofaka.com/autoupload/f/t15s9/20260823/XTCD/1728X2304/IMG_20260823_215004.png/webp", time: "1小时前", likes: 1 },
+    { id: 3, text: "你买的洗面奶甜得发腻，蹭得脖子全是泡沫。……过来帮我冲掉。", img: "https://img2.tofaka.com/autoupload/f/t15s9/20260823/dGX8/1696X2560/1787493503565.png/webp", time: "3小时前", likes: 1 },
+    { id: 4, text: "某人天天刷这种东西。按你的节奏跳完了。满意了？今晚腰酸你负责揉。", video: "https://img2.tofaka.com/autoupload/f/t15s9/20260823/B8Up/1787420593324..mp4", time: "昨天", likes: 1 },
+    { id: 5, text: "举着手机在浴室门口偷瞄什么？想看就直接进来，镜子上的水雾替你擦了。", img: "https://img2.tofaka.com/autoupload/f/t15s9/20260823/Pa8q/1696X2560/1787493704551.png/webp", time: "前天", likes: 1 }
+  ];
 
-  window.playSelectedSong = function(idx) {
-    window.petCurIdx = idx;
-    var audio = document.getElementById('core-pet-audio');
-    var title = document.getElementById('pet-current-title');
-    var status = document.getElementById('pet-play-status');
-    var btn = document.getElementById('pet-main-switch');
-    var disc = document.getElementById('pet-vinyl-disc');
-    if (!audio) return;
+  let defaultMoments = [
+    { id: 1, text: "排气管调好了。下城区今晚封路，雨停了带某人去跨海桥兜风。", img: "https://img2.tofaka.com/autoupload/f/t15s9/20260823/Pa8q/1696X2560/1787493704551.png/webp", time: "1小时前", likes: ["晏如斯", "祈夜", "{user}"], comments: [{ user: "祈夜", text: "某人的后座不是生人勿近吗？" }, { user: "江凛", text: "滚远点。" }] }
+  ];
 
-    var song = window.macaronPlaylist[idx];
-    audio.src = "https://music.163.com/song/media/outer/url?id=" + song.id + ".mp3";
-    title.innerText = song.name;
+  let defaultAo3Chapters = [
+    { title: "雨夜齿痕与机车引擎", author: "ZinHai_Secret", rating: "Explicit (R-18)", tags: ["江凛 × {user}", "高攻低防", "粗暴压制与温柔清理"], content: "暴雨撞击着黑蟒修理厂二层的钢化玻璃。江凛粗暴地将 {user} 按倒在冰冷的机车油箱上，带着黑色皮质手套的指节死死钳住对方发软的腰际。<br><br>“躲什么？”他的嗓音哑得厉害，冷白皮的后颈泛起刺目的潮红。他低头咬住对方颈侧脆弱的皮肉，滚烫的喘息混着雪松与机油味尽数灌了进去。“……门反锁了。今晚喊破嗓子也没人来救你。”" }
+  ];
 
-    audio.play().then(function() {
-      btn.innerText = '⏸';
-      disc.style.animation = 'petDiscRotate 4s linear infinite';
-      status.innerText = '正在播放 🎵';
-      status.style.color = '#a8e6cf';
-    }).catch(function() {
-      status.innerText = '请再次点击播放';
-    });
-  };
+  let defaultMessages = [
+    { sender: 'left', text: '下这么大雨别往修车厂跑。路烂得很，听见没？' },
+    { sender: 'left', text: '保温壶你落桌上了。……明天再过来拿。' }
+  ];
 
-  window.togglePetMainPlay = function() {
-    var audio = document.getElementById('core-pet-audio');
-    var btn = document.getElementById('pet-main-switch');
-    var disc = document.getElementById('pet-vinyl-disc');
-    var status = document.getElementById('pet-play-status');
-    if (!audio) return;
-
-    if (!audio.src) {
-      window.playSelectedSong(0);
-      return;
-    }
-
-    if (audio.paused) {
-      audio.play().then(function() {
-        btn.innerText = '⏸';
-        disc.style.animation = 'petDiscRotate 4s linear infinite';
-        status.innerText = '正在播放 🎵';
-        status.style.color = '#a8e6cf';
-      });
-    } else {
-      audio.pause();
-      btn.innerText = '▶';
-      disc.style.animation = 'none';
-      status.innerText = '已暂停 ⏸';
-      status.style.color = '#9a9ab0';
-    }
-  };
-
-  window.togglePetLoopMode = function() {
-    var audio = document.getElementById('core-pet-audio');
-    var loopBtn = document.getElementById('pet-loop-switch');
-    window.petIsSingle = !window.petIsSingle;
-    if (audio) audio.loop = window.petIsSingle;
-    if (loopBtn) {
-      loopBtn.innerText = window.petIsSingle ? '🔂' : '🔁';
-      loopBtn.title = window.petIsSingle ? '单曲循环' : '列表循环';
-    }
-  };
-
-  var audio = document.getElementById('core-pet-audio');
-  if (audio) {
-    audio.onended = function() {
-      if (!window.petIsSingle) {
-        window.petCurIdx = (window.petCurIdx + 1) % window.macaronPlaylist.length;
-        window.playSelectedSong(window.petCurIdx);
+  // ================= 3. 数据渲染核心引擎 =================
+  function renderAllDynamicContent() {
+    // 渲染推特
+    const twContainer = document.getElementById('twitter-timeline');
+    const tweets = JSON.parse(localStorage.getItem('jl_tweets') || JSON.stringify(defaultTweets));
+    twContainer.innerHTML = '';
+    tweets.forEach(tw => {
+      let mediaHtml = '';
+      if (tw.video) {
+        mediaHtml = `<video controls playsinline preload="metadata" style="width:100%;max-height:220px;object-fit:cover;border-radius:12px;display:block;background:#000;margin:6px 0;"><source src="${tw.video}" type="video/mp4"></video>`;
+      } else if (tw.img) {
+        mediaHtml = `<img src="${tw.img}" style="width:100%;height:180px;object-fit:cover;object-position:center 20%;border-radius:12px;display:block;margin:6px 0;">`;
       }
-    };
+      const card = document.createElement('div');
+      card.className = 'tweet-card';
+      card.innerHTML = `
+        <div class="chat-avatar" style="background-image:url('https://i.hd-r.cn/9062ca9b-3e14-4208-bca2-fdb07cc9a8ef.png');"></div>
+        <div style="flex:1;">
+          <div style="font-size:12.5px;font-weight:700;">江凛 <span style="font-weight:400;color:#64748b;">· ${tw.time}</span></div>
+          <div style="font-size:12.5px;margin:4px 0;">${tw.text}</div>
+          ${mediaHtml}
+          <div class="tweet-actions">
+            <span class="tweet-act-btn" onclick="openApp('app-wechat')">💬 1</span>
+            <span class="tweet-act-btn" onclick="likeTweet(${tw.id})">❤️ <span id="tw-like-${tw.id}">${tw.likes}</span></span>
+            <span class="tweet-act-btn">📊 1</span>
+          </div>
+        </div>
+      `;
+      twContainer.appendChild(card);
+    });
+
+    // 渲染朋友圈
+    const moContainer = document.getElementById('moments-stream');
+    const moments = JSON.parse(localStorage.getItem('jl_moments') || JSON.stringify(defaultMoments));
+    moContainer.innerHTML = '';
+    moments.forEach(m => {
+      let imgHtml = m.img ? `<img src="${m.img}" style="width:130px;height:130px;object-fit:cover;border-radius:6px;margin:4px 0;">` : '';
+      let commentHtml = m.comments.map(c => `<div><span style="color:#576b95;font-weight:bold;">${c.user}:</span> ${c.text}</div>`).join('');
+      const div = document.createElement('div');
+      div.innerHTML = `
+        <div style="font-weight:bold;color:#576b95;font-size:13px;">江凛</div>
+        <div style="font-size:12.5px;color:#1e293b;margin:4px 0;">${m.text}</div>
+        ${imgHtml}
+        <div style="display:flex;justify-content:space-between;font-size:10px;color:#94a3b8;margin-top:4px;">
+          <span>${m.time}</span>
+          <span style="background:#f1f5f9;padding:1px 6px;border-radius:4px;color:#576b95;cursor:pointer;" onclick="likeMoment(${m.id})">❤️ 赞</span>
+        </div>
+        <div style="background:#f8fafc;padding:6px 8px;border-radius:4px;font-size:11px;margin-top:6px;">
+          <div style="color:#576b95;">❤️ ${m.likes.join(', ')}</div>
+          ${commentHtml}
+        </div>
+      `;
+      moContainer.appendChild(div);
+    });
+
+    // 渲染 AO3
+    const ao3Container = document.getElementById('ao3-content-area');
+    const ao3List = JSON.parse(localStorage.getItem('jl_ao3') || JSON.stringify(defaultAo3Chapters));
+    ao3Container.innerHTML = '';
+    ao3List.forEach(a => {
+      const tags = a.tags.map(t => `<span class="ao3-tag">${t}</span>`).join('');
+      const div = document.createElement('div');
+      div.style.marginBottom = '20px';
+      div.innerHTML = `
+        <div style="font-size:15px;font-weight:bold;color:#900;margin-bottom:4px;">${a.title}</div>
+        <div style="font-size:11px;color:#666;margin-bottom:8px;">By: <span style="color:#900;">${a.author}</span></div>
+        <div style="margin-bottom:10px;"><span class="ao3-rating">${a.rating}</span> ${tags}</div>
+        <div style="font-size:12px;line-height:1.8;color:#222;font-family:Georgia,serif;border-top:1px dashed #ccc;padding-top:8px;">${a.content}</div>
+      `;
+      ao3Container.appendChild(div);
+    });
+
+    // 渲染相册
+    const photoContainer = document.getElementById('photos-container');
+    const photos = JSON.parse(localStorage.getItem('jl_photos') || JSON.stringify(window.JianglinMediaPool));
+    document.getElementById('photo-count').innerText = photos.length;
+    photoContainer.innerHTML = '';
+    photos.forEach(p => {
+      const div = document.createElement('div');
+      div.className = 'photo-item';
+      if (p.type === 'video') {
+        div.style.background = '#000';
+        div.innerHTML = `<div style="color:#fff;display:flex;align-items:center;justify-content:center;height:100%;font-size:12px;">▶ 视频</div>`;
+      } else {
+        div.style.backgroundImage = `url('${p.url}')`;
+      }
+      photoContainer.appendChild(div);
+    });
+
+    // 渲染微信消息
+    const chatStream = document.getElementById('chat-stream');
+    const msgs = JSON.parse(localStorage.getItem('jl_chat_msgs') || JSON.stringify(defaultMessages));
+    chatStream.innerHTML = '<div style="text-align:center;font-size:10px;color:#94a3b8;margin:2px 0;">昨天 23:45</div>';
+    msgs.forEach(msg => {
+      const row = document.createElement('div');
+      row.className = `chat-row ${msg.sender}`;
+      const avatar = msg.sender === 'left' ? 'https://i.hd-r.cn/9062ca9b-3e14-4208-bca2-fdb07cc9a8ef.png' : 'https://i.hd-r.cn/60f29747-b484-41bb-b02c-b1fa4a82e916.png';
+      row.innerHTML = `<div class="chat-avatar" style="background-image:url('${avatar}');"></div><div class="chat-bubble">${msg.text}</div>`;
+      chatStream.appendChild(row);
+    });
   }
 
-  // 自由拖拽
-  var pet = document.getElementById('drag-music-pet');
-  var handle = document.getElementById('drag-handle-bar');
-  if (pet && handle) {
-    var isDragging = false, startX, startY, initLeft, initTop;
-
-    function dragStart(e) {
-      if (e.target.tagName.toLowerCase() === 'button') return;
-      isDragging = true;
-      var clientX = e.clientX || (e.touches && e.touches[0].clientX);
-      var clientY = e.clientY || (e.touches && e.touches[0].clientY);
-      var rect = pet.getBoundingClientRect();
-      initLeft = rect.left;
-      initTop = rect.top;
-      startX = clientX;
-      startY = clientY;
-
-      pet.style.right = 'auto';
-      pet.style.bottom = 'auto';
-      pet.style.left = initLeft + 'px';
-      pet.style.top = initTop + 'px';
-
-      window.addEventListener('pointermove', dragging, { passive: false });
-      window.addEventListener('pointerup', dragEnd);
-      window.addEventListener('touchmove', dragging, { passive: false });
-      window.addEventListener('touchend', dragEnd);
+  // ================= 4. 好感度与应用锁控制 =================
+  function checkLockAndOpen(appId) {
+    const affection = parseInt(localStorage.getItem('jl_affection') || '0');
+    if (affection >= 100) {
+      openApp(appId);
+    } else {
+      alert(`【江凛的隐私锁】\n当前好感度 (${affection}%/100%) 未达标。\n江凛：“内容已加密。……你还没通过我的安全验证。”`);
     }
-
-    function dragging(e) {
-      if (!isDragging) return;
-      e.preventDefault();
-      var clientX = e.clientX || (e.touches && e.touches[0].clientX);
-      var clientY = e.clientY || (e.touches && e.touches[0].clientY);
-      pet.style.left = (initLeft + (clientX - startX)) + 'px';
-      pet.style.top = (initTop + (clientY - startY)) + 'px';
-    }
-
-    function dragEnd() {
-      isDragging = false;
-      window.removeEventListener('pointermove', dragging);
-      window.removeEventListener('pointerup', dragEnd);
-      window.removeEventListener('touchmove', dragging);
-      window.removeEventListener('touchend', dragEnd);
-    }
-
-    handle.addEventListener('pointerdown', dragStart);
-    handle.addEventListener('touchstart', dragStart, { passive: false });
   }
+
+  function updateAffection(val) {
+    localStorage.setItem('jl_affection', val);
+    document.getElementById('affection-val-text').innerText = val + '%';
+    document.getElementById('affection-range').value = val;
+    if (parseInt(val) >= 100) {
+      document.getElementById('badge-twitter').style.display = 'none';
+      document.getElementById('badge-photos').style.display = 'none';
+    } else {
+      document.getElementById('badge-twitter').style.display = 'block';
+      document.getElementById('badge-photos').style.display = 'block';
+    }
+  }
+
+  // ================= 5. 动态发布交互接口 =================
+  function promptNewTweet() {
+    const text = prompt("输入推文内容 (纯文字或配图):");
+    if (!text) return;
+    const tweets = JSON.parse(localStorage.getItem('jl_tweets') || JSON.stringify(defaultTweets));
+    tweets.unshift({ id: Date.now(), text: text, time: "刚刚", likes: 0 });
+    localStorage.setItem('jl_tweets', JSON.stringify(tweets));
+    renderAllDynamicContent();
+  }
+
+  function promptPostMoment() {
+    const text = prompt("发布新朋友圈动态:");
+    if (!text) return;
+    const moments = JSON.parse(localStorage.getItem('jl_moments') || JSON.stringify(defaultMoments));
+    moments.unshift({ id: Date.now(), text: text, time: "刚刚", likes: ["{user}"], comments: [] });
+    localStorage.setItem('jl_moments', JSON.stringify(moments));
+    renderAllDynamicContent();
+  }
+
+  function promptNewAo3Chapter() {
+    const title = prompt("输入新同人标题:");
+    const content = prompt("输入 R-18 章节正文内容:");
+    if (!title || !content) return;
+    const list = JSON.parse(localStorage.getItem('jl_ao3') || JSON.stringify(defaultAo3Chapters));
+    list.unshift({ title, author: "{user}", rating: "Explicit (R-18)", tags: ["江凛 × {user}", "实时更新"], content });
+    localStorage.setItem('jl_ao3', JSON.stringify(list));
+    renderAllDynamicContent();
+  }
+
+  function promptAddPhoto() {
+    const url = prompt("输入图片或视频直链 URL:");
+    if (!url) return;
+    const photos = JSON.parse(localStorage.getItem('jl_photos') || JSON.stringify(window.JianglinMediaPool));
+    photos.unshift({ type: url.includes('.mp4') ? 'video' : 'image', url: url, title: '新上传' });
+    localStorage.setItem('jl_photos', JSON.stringify(photos));
+    renderAllDynamicContent();
+  }
+
+  function likeTweet(id) {
+    const tweets = JSON.parse(localStorage.getItem('jl_tweets') || JSON.stringify(defaultTweets));
+    const target = tweets.find(t => t.id === id);
+    if (target) {
+      target.likes += 1;
+      localStorage.setItem('jl_tweets', JSON.stringify(tweets));
+      document.getElementById('tw-like-' + id).innerText = target.likes;
+    }
+  }
+
+  function likeMoment(id) {
+    const moments = JSON.parse(localStorage.getItem('jl_moments') || JSON.stringify(defaultMoments));
+    const target = moments.find(m => m.id === id);
+    if (target && !target.likes.includes('{user}')) {
+      target.likes.push('{user}');
+      localStorage.setItem('jl_moments', JSON.stringify(moments));
+      renderAllDynamicContent();
+    }
+  }
+
+  // ================= 6. 微信消息发送与 API 实时应答 =================
+  async function sendWeChatMessage() {
+    const input = document.getElementById('chat-msg-input');
+    const text = input.value.trim();
+    if (!text) return;
+    input.value = '';
+
+    const msgs = JSON.parse(localStorage.getItem('jl_chat_msgs') || JSON.stringify(defaultMessages));
+    msgs.push({ sender: 'right', text: text });
+    localStorage.setItem('jl_chat_msgs', JSON.stringify(msgs));
+    renderAllDynamicContent();
+
+    const stream = document.getElementById('chat-stream');
+    stream.scrollTop = stream.scrollHeight;
+
+    // API 智能请求
+    const apiUrl = localStorage.getItem('jianglin_api_url');
+    const apiKey = localStorage.getItem('jianglin_api_key');
+
+    if (apiUrl && apiKey) {
+      try {
+        const resp = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
+          body: JSON.stringify({
+            model: 'gpt-3.5-turbo',
+            messages: [
+              { role: 'system', content: '你是江凛，18岁，下城区机车手与豪门弃子。性格高攻低防、嘴硬心软、极度缺爱且自我攻略，说话短促带刺但藏着关心。禁止自称老子，以聊天软件简短格式回复{user}。' },
+              { role: 'user', content: text }
+            ]
+          })
+        });
+        const data = await resp.json();
+        const reply = data.choices[0].message.content;
+        msgs.push({ sender: 'left', text: reply });
+        localStorage.setItem('jl_chat_msgs', JSON.stringify(msgs));
+        renderAllDynamicContent();
+        stream.scrollTop = stream.scrollHeight;
+        return;
+      } catch (e) {
+        console.error('API 异常，降级内置回复:', e);
+      }
+    }
+
+    // 内置秒回
+    setTimeout(() => {
+      const localReplies = [
+        "……发什么呆？有话直说。",
+        "在修车。外面雨大，别乱跑。",
+        "少管闲事。……晚饭吃了没？",
+        "听见敲门声就去开，门没锁。",
+        "你到底什么意思？故意招我是吧。"
+      ];
+      const reply = localReplies[Math.floor(Math.random() * localReplies.length)];
+      msgs.push({ sender: 'left', text: reply });
+      localStorage.setItem('jl_chat_msgs', JSON.stringify(msgs));
+      renderAllDynamicContent();
+      stream.scrollTop = stream.scrollHeight;
+    }, 700);
+  }
+
+  // ================= 7. 系统基础路由与密码锁 =================
+  let inputCode = '';
+  function pressKey(num) {
+    if (inputCode.length < 4) {
+      inputCode += num;
+      updateDots();
+      if (inputCode.length === 4) {
+        setTimeout(() => {
+          if (inputCode === '1111') {
+            unlockDirect();
+          } else {
+            alert('密码错误 (提示: 江凛生日)');
+            clearPass();
+          }
+        }, 180);
+      }
+    }
+  }
+  function updateDots() {
+    for (let i = 0; i < 4; i++) {
+      const dot = document.getElementById('dot-' + i);
+      if (i < inputCode.length) dot.classList.add('filled');
+      else dot.classList.remove('filled');
+    }
+  }
+  function clearPass() { inputCode = ''; updateDots(); }
+  function unlockDirect() {
+    document.getElementById('lock-screen').classList.remove('active');
+    document.getElementById('home-screen').classList.add('active');
+  }
+  function openApp(appId) {
+    document.querySelectorAll('.app-view').forEach(el => el.classList.remove('active'));
+    document.getElementById('home-screen').classList.remove('active');
+    const target = document.getElementById(appId);
+    if (target) target.classList.add('active');
+  }
+  function closeApp() {
+    document.querySelectorAll('.app-view').forEach(el => el.classList.remove('active'));
+    document.getElementById('home-screen').classList.add('active');
+  }
+  function switchWxTab(tabName) {
+    document.getElementById('wx-page-chat').style.display = 'none';
+    document.getElementById('wx-page-moments').style.display = 'none';
+    document.getElementById('wx-page-me').style.display = 'none';
+    document.querySelectorAll('.wx-tab-item').forEach(el => el.classList.remove('active'));
+    if (tabName === 'chat') {
+      document.getElementById('wx-page-chat').style.display = 'flex';
+      document.getElementById('tab-wx-chat').classList.add('active');
+    } else if (tabName === 'moments') {
+      document.getElementById('wx-page-moments').style.display = 'flex';
+      document.getElementById('tab-wx-moments').classList.add('active');
+    } else if (tabName === 'me') {
+      document.getElementById('wx-page-me').style.display = 'flex';
+      document.getElementById('tab-wx-me').classList.add('active');
+    }
+  }
+  function saveGlobalApi() {
+    const url = document.getElementById('setting-api-url').value.trim();
+    const key = document.getElementById('setting-api-key').value.trim();
+    localStorage.setItem('jianglin_api_url', url);
+    localStorage.setItem('jianglin_api_key', key);
+    alert('API 设置已保存！');
+  }
+  function toggleFollow() {
+    const btn = document.getElementById('tw-follow-btn');
+    btn.innerText = btn.innerText === '已关注' ? '关注 +' : '已关注';
+  }
+
+  // 初始化装载
+  renderAllDynamicContent();
+  updateAffection(localStorage.getItem('jl_affection') || '0');
 </script>
 
 </body>
-</html>
+  </html>
